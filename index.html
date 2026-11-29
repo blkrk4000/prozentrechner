@@ -25,6 +25,8 @@ input:focus{outline:2px solid var(--acc);outline-offset:0}
 button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);cursor:pointer}
 .r{margin-left:auto;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
 .t{color:var(--mut)}
+.x{padding:8px 12px;color:var(--mut)}
+#all{display:block;margin:18px 0 6px auto}
 </style>
 </head>
 <body>
@@ -60,6 +62,7 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
     <button type="button" class="tg" data-a="mehr" data-b="weniger">mehr</button><span class="t">als</span>
     <span class="r"></span>
   </div>
+  <button type="button" id="all">Alle leeren</button>
 </main>
 <script>
 (function(){
@@ -86,6 +89,11 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
   rows.forEach(function(row){
     var f=row.dataset.f,ins=row.querySelectorAll("input"),out=row.querySelector(".r"),tg=row.querySelector(".tg");
     var minus=false;
+    var x=document.createElement("button");x.type="button";x.className="x";x.textContent="\u00d7";x.setAttribute("aria-label","Zeile leeren");
+    row.appendChild(x);
+    function reset(){ins[0].value="";ins[1].value="";minus=false;setTg();calc()}
+    row._reset=reset;
+    x.addEventListener("click",function(){reset();ins[0].focus()});
     function calc(){
       var a=num(ins[0].value),b=num(ins[1].value);
       var v=(isNaN(a)||isNaN(b))?NaN:F[f](a,b,minus);
@@ -99,6 +107,7 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
     try{var s=JSON.parse(localStorage.getItem("pr"+f));if(s){ins[0].value=s[0];ins[1].value=s[1];minus=!!s[2]}}catch(e){}
     setTg();calc();
   });
+  document.getElementById("all").addEventListener("click",function(){rows.forEach(function(r){r._reset()})});
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
