@@ -67,10 +67,15 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
 </main>
 <script>
 (function(){
+  function clean(v){
+    v=v.replace(/\./g,",").replace(/[^0-9,\-]/g,"");
+    v=v.charAt(0)+v.slice(1).replace(/-/g,"");
+    var i=v.indexOf(",");
+    if(i>-1)v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,"");
+    return v;
+  }
   function num(s){
-    s=(s||"").trim().replace(/\s/g,"");
-    if(!s)return NaN;
-    if(s.indexOf(",")>-1)s=s.replace(/\./g,"").replace(",",".");
+    s=(s||"").trim().replace(",",".");
     return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN;
   }
   function fmt(x){
@@ -103,9 +108,9 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
       try{localStorage.setItem("pr"+f,JSON.stringify([ins[0].value,ins[1].value,minus]))}catch(e){}
     }
     function setTg(){if(tg)tg.textContent=minus?tg.dataset.b:tg.dataset.a}
-    ins.forEach(function(i){i.addEventListener("input",calc)});
+    ins.forEach(function(i){i.addEventListener("input",function(){var c=clean(i.value);if(c!==i.value)i.value=c;calc()})});
     if(tg)tg.addEventListener("click",function(){minus=!minus;setTg();calc()});
-    try{var s=JSON.parse(localStorage.getItem("pr"+f));if(s){ins[0].value=s[0];ins[1].value=s[1];minus=!!s[2]}}catch(e){}
+    try{var s=JSON.parse(localStorage.getItem("pr"+f));if(s){ins[0].value=clean(s[0]);ins[1].value=clean(s[1]);minus=!!s[2]}}catch(e){}
     setTg();calc();
   });
   document.getElementById("all").addEventListener("click",function(){rows.forEach(function(r){r._reset()})});
