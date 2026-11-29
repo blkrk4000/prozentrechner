@@ -17,16 +17,18 @@
 @media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#f3f4f6;--mut:#9ca3af;--line:#262626;--in:#1f1f1f;--acc:#34d399}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:640px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 40px)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:14px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 input,button{font:inherit;color:var(--fg)}
 input{width:5.6em;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);text-align:right}
 input:focus{outline:2px solid var(--acc);outline-offset:0}
 button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);cursor:pointer}
-.r{margin-left:auto;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+.end{display:flex;align-items:center;gap:8px;margin-left:auto}
+.r{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
 .t{color:var(--mut)}
 .x{padding:8px 12px;color:var(--mut)}
+@media(max-width:480px){input{width:4.8em}.end{flex-basis:100%;justify-content:flex-end}}
 #all{display:block;margin:18px 0 6px auto}
 </style>
 </head>
@@ -35,33 +37,33 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
   <div class="row" data-f="1">
     <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">% von</span>
     <input inputmode="decimal" autocomplete="off" aria-label="Grundwert">
-    <span class="t">=</span><span class="r"></span>
+    <span class="t">=</span><span class="end"><span class="r"></span></span>
   </div>
   <div class="row" data-f="2">
     <input inputmode="decimal" autocomplete="off" aria-label="Teil"><span class="t">von</span>
     <input inputmode="decimal" autocomplete="off" aria-label="Grundwert"><span class="t">sind</span>
-    <span class="r"></span>
+    <span class="end"><span class="r"></span></span>
   </div>
   <div class="row" data-f="3">
     <span class="t">Von</span><input inputmode="decimal" autocomplete="off" aria-label="Alt"><span class="t">zu</span>
     <input inputmode="decimal" autocomplete="off" aria-label="Neu"><span class="t">sind</span>
-    <span class="r"></span>
+    <span class="end"><span class="r"></span></span>
   </div>
   <div class="row" data-f="4">
     <input inputmode="decimal" autocomplete="off" aria-label="Wert"><button type="button" class="tg" data-a="+" data-b="−">+</button>
     <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">%</span>
-    <span class="t">=</span><span class="r"></span>
+    <span class="t">=</span><span class="end"><span class="r"></span></span>
   </div>
   <div class="row" data-f="5">
     <input inputmode="decimal" autocomplete="off" aria-label="Teil"><span class="t">sind</span>
     <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">% von</span>
-    <span class="r"></span>
+    <span class="end"><span class="r"></span></span>
   </div>
   <div class="row" data-f="6">
     <input inputmode="decimal" autocomplete="off" aria-label="Wert"><span class="t">sind</span>
     <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">%</span>
     <button type="button" class="tg" data-a="mehr" data-b="weniger">mehr</button><span class="t">als</span>
-    <span class="r"></span>
+    <span class="end"><span class="r"></span></span>
   </div>
   <button type="button" id="all">Alle leeren</button>
 </main>
@@ -96,7 +98,7 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
     var f=row.dataset.f,ins=row.querySelectorAll("input"),out=row.querySelector(".r"),tg=row.querySelector(".tg");
     var minus=false;
     var x=document.createElement("button");x.type="button";x.className="x";x.textContent="\u00d7";x.setAttribute("aria-label","Zeile leeren");
-    row.appendChild(x);
+    row.querySelector(".end").appendChild(x);
     function reset(){ins[0].value="";ins[1].value="";minus=false;setTg();calc()}
     row._reset=reset;
     x.addEventListener("click",function(){reset();ins[0].focus()});
