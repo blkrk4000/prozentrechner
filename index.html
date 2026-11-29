@@ -110,6 +110,7 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
   });
   document.getElementById("all").addEventListener("click",function(){rows.forEach(function(r){r._reset()})});
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+  if("serviceWorker"in navigator){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had)location.reload()})}
 })();
 </script>
 </body>
