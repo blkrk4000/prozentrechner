@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prozentrechner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prozent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#6b7280;--line:#e5e7eb;--in:#f3f4f6;--acc:#0a7d4f}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#f3f4f6;--mut:#9ca3af;--line:#262626;--in:#1f1f1f;--acc:#34d399}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+input,button{font:inherit;color:var(--fg)}
+input{width:5.6em;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);text-align:right}
+input:focus{outline:2px solid var(--acc);outline-offset:0}
+button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);cursor:pointer}
+.r{margin-left:auto;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+.t{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" data-f="1">
+    <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">% von</span>
+    <input inputmode="decimal" autocomplete="off" aria-label="Grundwert">
+    <span class="t">=</span><span class="r"></span>
+  </div>
+  <div class="row" data-f="2">
+    <input inputmode="decimal" autocomplete="off" aria-label="Teil"><span class="t">von</span>
+    <input inputmode="decimal" autocomplete="off" aria-label="Grundwert"><span class="t">sind</span>
+    <span class="r"></span>
+  </div>
+  <div class="row" data-f="3">
+    <span class="t">Von</span><input inputmode="decimal" autocomplete="off" aria-label="Alt"><span class="t">zu</span>
+    <input inputmode="decimal" autocomplete="off" aria-label="Neu"><span class="t">sind</span>
+    <span class="r"></span>
+  </div>
+  <div class="row" data-f="4">
+    <input inputmode="decimal" autocomplete="off" aria-label="Wert"><button type="button" class="tg" data-a="+" data-b="−">+</button>
+    <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">%</span>
+    <span class="t">=</span><span class="r"></span>
+  </div>
+  <div class="row" data-f="5">
+    <input inputmode="decimal" autocomplete="off" aria-label="Teil"><span class="t">sind</span>
+    <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">% von</span>
+    <span class="r"></span>
+  </div>
+  <div class="row" data-f="6">
+    <input inputmode="decimal" autocomplete="off" aria-label="Wert"><span class="t">sind</span>
+    <input inputmode="decimal" autocomplete="off" aria-label="Prozent"><span class="t">%</span>
+    <button type="button" class="tg" data-a="mehr" data-b="weniger">mehr</button><span class="t">als</span>
+    <span class="r"></span>
+  </div>
+</main>
+<script>
+(function(){
+  function num(s){
+    s=(s||"").trim().replace(/\s/g,"");
+    if(!s)return NaN;
+    if(s.indexOf(",")>-1)s=s.replace(/\./g,"").replace(",",".");
+    return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN;
+  }
+  function fmt(x){
+    if(!isFinite(x))return "";
+    return x.toLocaleString("de-DE",{maximumFractionDigits:4});
+  }
+  var F={
+    1:function(a,b){return a*b/100},
+    2:function(a,b){return b?a/b*100:NaN},
+    3:function(a,b){return a?(b-a)/a*100:NaN},
+    4:function(a,b,m){return a*(1+(m?-1:1)*b/100)},
+    5:function(a,b){return b?a/(b/100):NaN},
+    6:function(a,b,m){var d=1+(m?-1:1)*b/100;return d?a/d:NaN}
+  };
+  var suffix={2:" %",3:" %"};
+  var rows=document.querySelectorAll(".row");
+  rows.forEach(function(row){
+    var f=row.dataset.f,ins=row.querySelectorAll("input"),out=row.querySelector(".r"),tg=row.querySelector(".tg");
+    var minus=false;
+    function calc(){
+      var a=num(ins[0].value),b=num(ins[1].value);
+      var v=(isNaN(a)||isNaN(b))?NaN:F[f](a,b,minus);
+      var t=fmt(v);
+      out.textContent=t?t+(suffix[f]||""):"";
+      try{localStorage.setItem("pr"+f,JSON.stringify([ins[0].value,ins[1].value,minus]))}catch(e){}
+    }
+    function setTg(){if(tg)tg.textContent=minus?tg.dataset.b:tg.dataset.a}
+    ins.forEach(function(i){i.addEventListener("input",calc)});
+    if(tg)tg.addEventListener("click",function(){minus=!minus;setTg();calc()});
+    try{var s=JSON.parse(localStorage.getItem("pr"+f));if(s){ins[0].value=s[0];ins[1].value=s[1];minus=!!s[2]}}catch(e){}
+    setTg();calc();
+  });
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
