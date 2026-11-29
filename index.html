@@ -24,11 +24,11 @@ input,button{font:inherit;color:var(--fg)}
 input{width:5.6em;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);text-align:right}
 input:focus{outline:2px solid var(--acc);outline-offset:0}
 button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);cursor:pointer}
-.end{display:flex;align-items:center;gap:8px;margin-left:auto}
+.end{display:flex;align-items:center;margin-left:auto;order:2}
 .r{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
 .t{color:var(--mut)}
-.x{padding:8px 12px;color:var(--mut)}
-@media(max-width:480px){input{width:4.8em}.end{flex-basis:100%;justify-content:flex-end}}
+.x{padding:8px 12px;color:var(--mut);order:3}
+@media(max-width:480px){input{width:4.4em;padding:7px 8px}.row{padding:10px 0;gap:2px 6px}.x{order:2;margin-left:auto;padding:6px 10px}.end{order:3;flex-basis:100%;justify-content:flex-end;min-height:1.4em}}
 #all{display:block;margin:18px 0 6px auto}
 </style>
 </head>
@@ -98,7 +98,7 @@ button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
     var f=row.dataset.f,ins=row.querySelectorAll("input"),out=row.querySelector(".r"),tg=row.querySelector(".tg");
     var minus=false;
     var x=document.createElement("button");x.type="button";x.className="x";x.textContent="\u00d7";x.setAttribute("aria-label","Zeile leeren");
-    row.querySelector(".end").appendChild(x);
+    row.appendChild(x);
     function reset(){ins[0].value="";ins[1].value="";minus=false;setTg();calc()}
     row._reset=reset;
     x.addEventListener("click",function(){reset();ins[0].focus()});
